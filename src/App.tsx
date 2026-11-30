@@ -1,3 +1,3 @@
 export default function App() {
-  return <h1>소리길</h1>
+  return <h1 className="p-4 text-2xl font-bold">소리길</h1>
 }
