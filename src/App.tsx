@@ -1,6 +1,7 @@
 import { HashRouter, Navigate, Route, Routes } from 'react-router'
 import FontSizeButton from './components/FontSizeButton'
 import TabBar from './components/TabBar'
+import UpdatePrompt from './components/UpdatePrompt'
 import Checklist from './pages/Checklist'
 import Gear from './pages/Gear'
 import Home from './pages/Home'
@@ -26,6 +27,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
+      <UpdatePrompt />
       <TabBar />
     </HashRouter>
   )

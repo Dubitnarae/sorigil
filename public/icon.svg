@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- 가득 찬 배경 + 가운데 60% 안에 그림: 일반·maskable 아이콘 겸용 -->
+  <rect width="512" height="512" fill="#09090b"/>
+  <g fill="#f59e0b">
+    <rect x="146" y="216" width="36" height="80" rx="18"/>
+    <rect x="206" y="166" width="36" height="180" rx="18"/>
+    <rect x="270" y="136" width="36" height="240" rx="18"/>
+    <rect x="330" y="196" width="36" height="120" rx="18"/>
+  </g>
+</svg>
