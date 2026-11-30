@@ -14,7 +14,7 @@
 ## 기술 스택
 
 Vite, React, TypeScript(strict), Tailwind CSS, React Router(HashRouter), vite-plugin-pwa, js-yaml, zod, idb-keyval, es-hangul, Vitest, Playwright.
-새 의존성은 추가하기 전에 이유를 말하고 확인을 받는다.
+새 의존성은 꼭 필요할 때만 추가하고, 확인을 기다리지 않되 이유를 커밋 메시지와 단계 보고에 적는다.
 
 ## 꼭 지킬 규칙
 
@@ -32,7 +32,9 @@ Vite, React, TypeScript(strict), Tailwind CSS, React Router(HashRouter), vite-pl
 ## 작업 방식
 
 - 각 Phase는 docs/PLAN.md의 작업 목록과 완료 기준을 따른다.
-- 작업을 시작하기 전에 짧은 계획을 보여주고 확인을 받는다.
+- 확인을 기다리지 않는다. 짧은 계획만 적고 바로 진행하며, 한 단계(예: 2-2)를 마치면 묻지 않고 다음 단계(2-3, 2-4 …)로 이어서 Phase 끝까지 간다.
+- 단계마다 테스트가 통과하면 커밋하고 push한다(push하면 Pages에 자동 배포된다).
+- 멈추고 묻는 경우는 이것뿐이다: 사용자 자료가 없어 진행할 수 없을 때(사진, x32/ 씬 파일 등 — 할 수 있는 부분은 먼저 하고 빠진 것만 묻는다), 저장소·공개 범위를 바꿀 때, 데이터를 지울 때.
 - 작은 단위로 커밋하고, 커밋 메시지는 한국어 한 줄로 무엇을 왜 했는지 쓴다.
 - 기능을 마치면 npm test와 npm run content:check를 실행해 통과를 확인한다.
 - Phase를 마치면 완료 기준별 확인 결과를 표로 보고한다.
