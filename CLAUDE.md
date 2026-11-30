@@ -3,6 +3,7 @@
 교회 방송실 봉사자용 음향 도우미 PWA다. 예배 준비 체크리스트, 증상별 문제 해결(결정 트리), 우리 장비 안내, EQ 지도, 기록·인수인계를 제공한다. 대상 믹서는 Behringer X32 Compact다. 전체 계획과 단계별 완료 기준은 docs/PLAN.md를 따른다.
 
 ## 명령어
+
 - npm run dev: 개발 서버
 - npm run content:check: content/ YAML 검사
 - npm run build: 콘텐츠 검사 후 빌드
@@ -11,10 +12,12 @@
 - npm run import:x32: x32/의 씬 파일로 channels.yaml 초안 만들기(Phase 2)
 
 ## 기술 스택
+
 Vite, React, TypeScript(strict), Tailwind CSS, React Router(HashRouter), vite-plugin-pwa, js-yaml, zod, idb-keyval, es-hangul, Vitest, Playwright.
 새 의존성은 추가하기 전에 이유를 말하고 확인을 받는다.
 
 ## 꼭 지킬 규칙
+
 1. 교회별 정보(채널, 장비, 씬, 문구)는 코드에 넣지 않는다. 모두 content/ YAML에서 읽는다.
 2. 화면 문구는 쉬운 한국어로 쓴다. 전문용어는 glossary.yaml에 있는 것만 쓰고 용어 팝업을 연결한다.
 3. X32 용어(레이어, 뮤트 그룹, DCA, 메인 LR, 씬, RTA, SELECT)는 장비 표기를 그대로 쓰고 용어 사전에 설명을 둔다.
@@ -27,6 +30,7 @@ Vite, React, TypeScript(strict), Tailwind CSS, React Router(HashRouter), vite-pl
 10. content:check 오류 메시지는 한국어로, 파일 이름과 위치를 넣는다.
 
 ## 작업 방식
+
 - 각 Phase는 docs/PLAN.md의 작업 목록과 완료 기준을 따른다.
 - 작업을 시작하기 전에 짧은 계획을 보여주고 확인을 받는다.
 - 작은 단위로 커밋하고, 커밋 메시지는 한국어 한 줄로 무엇을 왜 했는지 쓴다.
