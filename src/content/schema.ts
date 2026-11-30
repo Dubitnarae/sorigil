@@ -45,7 +45,10 @@ export const siteSchema = z.strictObject({
     muteGroups: z.int().min(0).optional(),
     dcaGroups: z.int().min(0).optional(),
   }),
-  scenes: z.array(z.strictObject({ number: z.int().min(1).max(100), name: text })).optional(),
+  scenes: z
+    .array(z.strictObject({ number: z.int().min(1).max(100), name: text, use: text.optional() }))
+    .optional(),
+  power: z.strictObject({ on: z.array(text).min(1), off: z.array(text).min(1) }).optional(),
   leader: z.strictObject({ message: text }),
   photos: z.array(z.strictObject({ id, file: text, hotspots: z.array(hotspot) })).optional(),
 })

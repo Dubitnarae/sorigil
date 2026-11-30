@@ -27,6 +27,9 @@ mixer:
   muteGroups: 6
   dcaGroups: 8
 scenes:
-  - { number: 1, name: 주일예배 }
+  - { number: 1, name: 주일예배, use: 주일 낮 예배 }
+power: # 앰프·파워드 스피커는 가장 나중에 켜고 가장 먼저 끈다
+  on: [멀티탭 스위치, X32 믹서(부팅 끝까지 기다리기), 무선 수신기, 앰프·파워드 스피커]
+  off: [앰프·파워드 스피커, 무선 수신기, X32 믹서, 멀티탭 스위치]
 leader:
   message: 음향 리더에게 연락하세요 # 전화번호는 기기 설정에만 입력

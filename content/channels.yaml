@@ -24,4 +24,4 @@
   source: IN05
   device: 노트북 이어폰 단자에서 DI 박스로
   phantom: false
-  start: { gain: +10dB, lowCut: none, fader: -10dB }
+  start: { gain: +10dB, lowCut: 끔, fader: -10dB }
