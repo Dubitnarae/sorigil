@@ -1,0 +1,40 @@
+id: howling
+title: 하울링이 나요(삐–, 웅–)
+aliases: [삐 소리, 피드백, 웅 소리, 하울링]
+category: urgent
+start: lower
+nodes:
+  lower:
+    do: 지금 바로 하울링이 나는 채널 페이더나 메인 LR 페이더를 살짝 내리세요
+    options:
+      - { label: 내렸어요, next: position }
+  position:
+    do: 마이크가 스피커나 모니터를 향하거나 너무 가까이 있지 않은지 보고, 떨어뜨려 주세요
+    options:
+      - { label: 해결됐어요, end: solved }
+      - { label: 그래도 나요, next: monitor }
+  monitor:
+    do: 모니터 볼륨(그 채널의 모니터 버스 센드나 모니터 버스 페이더)을 조금 내리세요. 단상 하울링의 흔한 원인이에요
+    options:
+      - { label: 해결됐어요, end: solved }
+      - { label: 그래도 나요, next: gain }
+  gain:
+    do: 그 채널 게인이 너무 높지 않은지 보고, 높으면 조금 내리세요
+    options:
+      - { label: 해결됐어요, end: solved }
+      - { label: 그래도 나요, next: rta-ask }
+  rta-ask:
+    ask: X32 화면에서 RTA를 볼 수 있나요?
+    options:
+      - { label: 볼 수 있어요, next: rta }
+      - { label: 잘 모르겠어요, next: by-ear }
+  rta:
+    do: RTA에서 계속 튀어 오르는 주파수를 찾고, 그 채널 EQ에서 그 주파수를 좁게(Q를 높게) 2–3dB씩 깎으세요
+    options:
+      - { label: 해결됐어요, end: solved }
+      - { label: 그래도 나요, end: call-leader }
+  by-ear:
+    do: 높은 ‘삐–’는 2–4kHz, 중간 ‘우–’는 500Hz–1kHz, 낮은 ‘웅–’은 200–400Hz 부근부터 찾아 그 채널 EQ에서 2–3dB 깎으세요(대략적인 출발 범위)
+    options:
+      - { label: 해결됐어요, end: solved }
+      - { label: 그래도 나요, end: call-leader }

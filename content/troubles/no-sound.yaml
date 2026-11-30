@@ -1,0 +1,36 @@
+id: no-sound
+title: 소리가 안 나요
+aliases: [무음, 안 들려요, 소리 안 남]
+category: urgent
+start: scope
+nodes:
+  scope:
+    ask: 어떤 소리가 안 나나요?
+    options:
+      - { label: 전부 안 나요, next: all-amp }
+      - { label: 마이크 하나만 안 나요, next: one-meter }
+  all-amp:
+    do: 앰프(파워드 스피커) 전원 표시등이 켜져 있는지 보세요
+    options:
+      - { label: 해결됐어요, end: solved }
+      - { label: 그래도 안 나요, next: all-main }
+  all-main:
+    do: 메인 LR 페이더가 올라가 있고 MUTE가 꺼져 있는지, 뮤트 그룹 버튼이 꺼져 있는지 보세요
+    options:
+      - { label: 해결됐어요, end: solved }
+      - { label: 그래도 안 나요, end: call-leader }
+  one-meter:
+    ask: 그 채널의 미터가 움직이나요?
+    options:
+      - { label: 움직여요, next: one-route }
+      - { label: 안 움직여요, next: one-input }
+  one-route:
+    do: 레이어 버튼으로 그 채널을 찾아 MUTE와 페이더를 보고, DCA·뮤트 그룹·메인 LR 할당을 확인하세요
+    options:
+      - { label: 해결됐어요, end: solved }
+      - { label: 그래도 안 나요, end: call-leader }
+  one-input:
+    do: 무선이면 송신기·수신기 전원과 배터리를, 유선이면 케이블과 48V(팬텀) 전원을 확인하세요
+    options:
+      - { label: 해결됐어요, end: solved }
+      - { label: 그래도 안 나요, end: call-leader }

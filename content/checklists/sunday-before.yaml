@@ -1,0 +1,26 @@
+id: sunday-before
+title: 주일예배 준비
+sections:
+  - title: 전원 켜기
+    items:
+      - id: power-mixer
+        text: X32 전원을 켜고 부팅이 끝날 때까지 기다린다
+      - id: power-amp
+        text: 앰프(파워드 스피커)를 가장 마지막에 켠다
+        critical: true
+        detail: 앰프를 먼저 켜면 ‘퍽’ 소리가 크게 나고 스피커가 상할 수 있어요
+  - title: X32 씬
+    items:
+      - id: load-scene
+        text: 씬 1번(주일예배)을 불러온다
+        critical: true
+        detail: 화면에 표시되는 현재 씬 이름이 ‘주일예배’인지 확인해요. 씬 저장은 리더만 해요.
+      - id: mute-groups-off
+        text: 뮤트 그룹 버튼이 모두 꺼져 있는지 본다
+  - title: 마이크
+    items:
+      - id: wl-battery
+        text: 무선마이크 배터리를 새것으로 바꾼다
+        critical: true
+      - id: line-check
+        text: 채널마다 소리를 내 보며 레벨 미터가 움직이는지 본다

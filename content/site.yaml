@@ -1,0 +1,32 @@
+# 교회·방송실 정보. 사진(photos)은 장비 사진을 찍은 뒤 추가한다(PLAN.md 4.3).
+church: OO교회
+room: 본당 방송실
+services:
+  - id: sunday
+    name: 주일예배
+    weekday: 0 # 0=일요일, 홈에서 자동 제안
+    scene: 1 # X32에서 불러올 씬 번호
+    before: sunday-before
+mixer:
+  model: Behringer X32 Compact
+  kind: digital
+  channelEq: # 입력 채널 EQ. 범위 값은 X32 매뉴얼로 확인해 고정
+    bands: [LOW, LO MID, HI MID, HIGH]
+    types: [LCut, LShv, PEQ, VEQ, HShv, HCut]
+    freq: { min: 20, max: 20000 }
+    gain: 15
+    q: { min: 0.3, max: 10 }
+    defaultBand: # 목표 주파수별 기본 밴드
+      - { upTo: 250, band: LOW }
+      - { upTo: 1000, band: LO MID }
+      - { upTo: 5000, band: HI MID }
+      - { upTo: 20000, band: HIGH }
+  busEqBands: 6
+  lowCut: adjustable
+  rta: true
+  muteGroups: 6
+  dcaGroups: 8
+scenes:
+  - { number: 1, name: 주일예배 }
+leader:
+  message: 음향 리더에게 연락하세요 # 전화번호는 기기 설정에만 입력

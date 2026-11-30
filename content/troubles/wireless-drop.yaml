@@ -1,0 +1,30 @@
+id: wireless-drop
+title: 무선마이크가 끊기거나 지직거려요
+aliases: [끊김, 지직, 잡음, 무선 끊김]
+category: urgent
+start: lower
+nodes:
+  lower:
+    do: 지직 소리가 크게 나가지 않도록 그 채널 페이더를 살짝 내리세요
+    options:
+      - { label: 내렸어요, next: battery }
+  battery:
+    do: 송신기 배터리 표시를 보고, 약하면 새 배터리로 바꾸세요
+    options:
+      - { label: 해결됐어요, end: solved }
+      - { label: 그래도 끊겨요, next: rf }
+  rf:
+    ask: 수신기의 RF 표시(신호 막대)가 말할 때 줄어들거나 꺼지나요?
+    options:
+      - { label: 줄어들거나 꺼져요, next: distance }
+      - { label: 꽉 차 있어요, next: overlap }
+  distance:
+    do: 송신기와 수신기 사이가 너무 멀거나, 사람·벽·금속에 가려 있지 않은지 보세요. 수신기 안테나를 세우고 무대 쪽으로 보이게 하세요
+    options:
+      - { label: 해결됐어요, end: solved }
+      - { label: 그래도 끊겨요, next: overlap }
+  overlap:
+    do: 다른 무선마이크와 같은 채널(주파수)을 쓰고 있지 않은지 보세요. 바꾸는 방법을 모르면 리더에게 알려 주세요
+    options:
+      - { label: 해결됐어요, end: solved }
+      - { label: 그래도 끊겨요, end: call-leader }
