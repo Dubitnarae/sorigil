@@ -73,6 +73,9 @@ export default function Home() {
         <Link to="/ear" className="flex min-h-12 items-center rounded-lg bg-zinc-900 px-4">
           귀 훈련
         </Link>
+        <Link to="/live" className="flex min-h-12 items-center rounded-lg bg-zinc-900 px-4">
+          X32 실시간
+        </Link>
       </nav>
     </section>
   )

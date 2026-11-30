@@ -9,6 +9,7 @@ import EqMap from './pages/EqMap'
 import Gear from './pages/Gear'
 import Glossary from './pages/Glossary'
 import Home from './pages/Home'
+import Live from './pages/Live' // Phase 4
 import Records from './pages/Records'
 import Settings from './pages/Settings'
 import Trouble from './pages/Trouble'
@@ -36,6 +37,7 @@ export default function App() {
           <Route path="/settings" element={<Settings />} />
           <Route path="/editor" element={<Editor />} />
           <Route path="/ear" element={<EarTraining />} />
+          <Route path="/live" element={<Live />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
