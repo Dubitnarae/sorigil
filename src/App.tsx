@@ -1,4 +1,5 @@
 import { HashRouter, Navigate, Route, Routes } from 'react-router'
+import FontSizeButton from './components/FontSizeButton'
 import TabBar from './components/TabBar'
 import Checklist from './pages/Checklist'
 import Gear from './pages/Gear'
@@ -9,8 +10,9 @@ export default function App() {
   return (
     <HashRouter>
       <header className="sticky top-0 z-10 border-b border-zinc-800 bg-zinc-950/95">
-        <div className="mx-auto flex min-h-14 max-w-3xl items-center px-4">
+        <div className="mx-auto flex min-h-14 max-w-3xl items-center justify-between px-4">
           <span className="text-lg font-bold">소리길</span>
+          <FontSizeButton />
         </div>
       </header>
       {/* 하단 탭에 가리지 않게 아래 여백 */}
