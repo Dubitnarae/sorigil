@@ -7,6 +7,8 @@ import EqMap from './pages/EqMap'
 import Gear from './pages/Gear'
 import Glossary from './pages/Glossary'
 import Home from './pages/Home'
+import Records from './pages/Records'
+import Settings from './pages/Settings'
 import Trouble from './pages/Trouble'
 
 export default function App() {
@@ -28,6 +30,8 @@ export default function App() {
           <Route path="/gear" element={<Gear />} />
           <Route path="/eq" element={<EqMap />} />
           <Route path="/glossary" element={<Glossary />} />
+          <Route path="/records" element={<Records />} />
+          <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
