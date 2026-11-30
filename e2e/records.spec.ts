@@ -6,7 +6,7 @@ test('체크 완료 → 기록 → 카톡 보고문 공유, 홈에 다음 사람
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'share', {
       value: async (d: { text: string }) =>
-        ((window as unknown as { shared: string }).shared = d.text),
+        ((globalThis as unknown as { shared: string }).shared = d.text),
     })
   })
   page.on('dialog', (d) => d.accept()) // 필수 항목이 남았다는 경고
@@ -18,7 +18,7 @@ test('체크 완료 → 기록 → 카톡 보고문 공유, 홈에 다음 사람
   await page.getByLabel(/다음 사람에게/).fill('AUX2 케이블 접촉 불량')
   await page.getByRole('button', { name: '기록하고 보고문 만들기' }).click()
   await page.getByRole('button', { name: '카톡으로 보고하기' }).click()
-  const shared = await page.evaluate(() => (window as unknown as { shared: string }).shared)
+  const shared = await page.evaluate(() => (globalThis as unknown as { shared: string }).shared)
   expect(shared).toMatch(
     /^\[소리길\] .+ 주일예배 준비 완료 – 담당 김OO\n체크 1\/6\n특이사항: 2번 무선마이크 배터리 교체\n다음 사람에게: AUX2 케이블 접촉 불량$/,
   )
