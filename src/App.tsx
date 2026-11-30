@@ -3,6 +3,7 @@ import FontSizeButton from './components/FontSizeButton'
 import TabBar from './components/TabBar'
 import UpdatePrompt from './components/UpdatePrompt'
 import Checklist from './pages/Checklist'
+import EarTraining from './pages/EarTraining' // Phase 3
 import Editor from './pages/Editor' // Phase 3
 import EqMap from './pages/EqMap'
 import Gear from './pages/Gear'
@@ -34,6 +35,7 @@ export default function App() {
           <Route path="/records" element={<Records />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/editor" element={<Editor />} />
+          <Route path="/ear" element={<EarTraining />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
