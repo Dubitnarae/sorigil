@@ -19,7 +19,7 @@ export default function TabBar() {
           <li key={t.to}>
             <NavLink
               to={t.to}
-              end
+              end={t.to === '/'}
               className={({ isActive }) =>
                 `flex min-h-16 flex-col items-center justify-center gap-1 text-sm ${
                   isActive ? 'font-semibold text-amber-400' : 'text-zinc-400'

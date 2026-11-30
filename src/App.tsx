@@ -21,6 +21,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/check" element={<Checklist />} />
           <Route path="/trouble" element={<Trouble />} />
+          <Route path="/trouble/:id" element={<Trouble />} />
           <Route path="/gear" element={<Gear />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
