@@ -135,6 +135,20 @@ export function checkContent(
     }
   }
 
+  // EQ 지도 id, 용어 이름·별칭은 겹치면 화면에서 어느 것을 보일지 모른다
+  const eqIds = new Set<string>()
+  eqmap?.forEach((e, i) => {
+    if (eqIds.has(e.id)) err('eqmap.yaml', `[${i}]: id '${e.id}'가 겹칩니다`)
+    eqIds.add(e.id)
+  })
+  const words = new Set<string>()
+  glossary?.forEach((g, i) => {
+    for (const w of [g.term, ...(g.aliases ?? [])]) {
+      if (words.has(w)) err('glossary.yaml', `[${i}](${g.term}): '${w}'가 다른 용어와 겹칩니다`)
+      words.add(w)
+    }
+  })
+
   if (errors.length || !site || !channels || !eqmap || !glossary) return { errors }
   return {
     errors,

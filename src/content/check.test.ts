@@ -133,4 +133,17 @@ describe('checkContent', () => {
       'eqmap.yaml – [1].gain: HShv에는 gain(dB)이 필요합니다',
     ])
   })
+
+  it('eqmap id와 용어 이름·별칭이 겹치면 알린다', () => {
+    const eq = [
+      '- { id: a, label: 답답해요, sources: [말씀], freq: 300, search: [200, 400], gain: -3, q: 1 }',
+      '- { id: a, label: 쿵쿵, sources: [말씀], freq: 100, search: [80, 120], type: LCut }',
+    ].join('\n')
+    const gl =
+      '- { term: 게인, short: 입구 크기 }\n- { term: 트림, aliases: [게인], short: 같은 말 }\n'
+    expect(check({ 'eqmap.yaml': eq, 'glossary.yaml': gl })).toEqual([
+      "eqmap.yaml – [1]: id 'a'가 겹칩니다",
+      "glossary.yaml – [1](트림): '게인'가 다른 용어와 겹칩니다",
+    ])
+  })
 })
