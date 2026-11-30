@@ -13,7 +13,10 @@
     "test": "vitest run",
     "content:check": "node scripts/check-content.ts",
     "test:e2e": "playwright test",
-    "import:x32": "node scripts/import-x32-scene.ts"
+    "import:x32": "node scripts/import-x32-scene.ts",
+    "test:relay": "node --test relay/",
+    "relay": "node relay/server.mjs",
+    "fake-x32": "node relay/fake-x32.mjs"
   },
   "dependencies": {
     "es-hangul": "^2.4.0",
