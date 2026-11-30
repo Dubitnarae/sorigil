@@ -6,6 +6,7 @@ import { content } from '../content/load'
 import type { Tree } from '../content/schema'
 import { matches } from '../engine/search'
 import { back, choose, current, start } from '../engine/tree'
+import { addRecord, getSetting } from '../store'
 
 const categories = [
   { id: 'quality', name: '소리 품질' },
@@ -113,6 +114,11 @@ function Stepper({ tree }: { tree: Tree }) {
           }`}
         >
           {state.result === 'solved' ? '해결됐어요. 수고하셨어요!' : content.site.leader.message}
+          {state.result === 'call-leader' && getSetting('leaderNote') && (
+            <p className="mt-2 text-lg font-normal whitespace-pre-line">
+              {getSetting('leaderNote')}
+            </p>
+          )}
         </div>
       ) : (
         <div className="space-y-4 rounded-2xl bg-zinc-900 p-5">
@@ -131,7 +137,18 @@ function Stepper({ tree }: { tree: Tree }) {
               <button
                 key={o.label}
                 type="button"
-                onClick={() => setState(choose(tree, state, i))}
+                onClick={() => {
+                  const next = choose(tree, state, i)
+                  setState(next)
+                  // 끝에 닿으면 증상·지나온 단계·결과를 자동으로 기록한다
+                  if (next.result)
+                    addRecord({
+                      kind: 'trouble',
+                      title: tree.title,
+                      path: next.path.map(label),
+                      result: next.result,
+                    })
+                }}
                 className={`min-h-14 w-full rounded-xl px-4 text-lg font-semibold ${
                   o.end === 'solved' ? 'bg-emerald-700' : 'bg-zinc-700'
                 }`}

@@ -5,6 +5,8 @@ import Glossed from '../components/Glossed'
 import { HotspotPhoto } from '../components/PhotoSpots'
 import { content } from '../content/load'
 import { localDate, suggestService } from '../engine/day'
+import { shareText, type CheckRec } from '../engine/records'
+import { addRecord, getSetting, setSetting, share } from '../store'
 
 const { services } = content.site
 
@@ -47,7 +49,8 @@ export default function Checklist() {
   // 불러온 체크 상태와 완료 표시는 어느 목록(key) 것인지 같이 들고 있다가, 목록이 바뀌면 버린다
   const [saved, setSaved] = useState<{ key: string; ids: Set<string> } | null>(null)
   const [open, setOpen] = useState<string | null>(null)
-  const [doneKey, setDoneKey] = useState<string | null>(null)
+  const [doneKey, setDoneKey] = useState<string | null>(null) // 완료 입력 칸을 연 목록
+  const [report, setReport] = useState<{ key: string; rec: CheckRec }>()
   useWakeLock()
 
   useEffect(() => {
@@ -59,6 +62,7 @@ export default function Checklist() {
   }, [key])
   const checked = saved?.key === key ? saved.ids : null
   const done = doneKey === key
+  const report_ = report?.key === key ? report.rec : undefined
 
   const items = list.sections.flatMap((s) => s.items)
   const toggle = (id: string) => {
@@ -191,10 +195,73 @@ export default function Checklist() {
         </div>
       ))}
 
-      {done ? (
-        <p role="status" className="rounded-xl bg-emerald-900 p-4 text-lg font-semibold">
-          {list.title} 끝! 체크 {count}/{items.length}
-        </p>
+      {report_ ? (
+        <div role="status" className="space-y-3 rounded-xl bg-emerald-900 p-4">
+          <p className="text-lg font-semibold">
+            {list.title} 끝! 체크 {count}/{items.length}
+          </p>
+          <pre className="font-sans whitespace-pre-wrap text-emerald-100">{shareText(report_)}</pre>
+          <button
+            type="button"
+            onClick={() => share(shareText(report_))}
+            className="min-h-14 w-full rounded-xl bg-amber-500 text-lg font-bold text-zinc-950"
+          >
+            카톡으로 보고하기
+          </button>
+        </div>
+      ) : done ? (
+        <form
+          className="space-y-3 rounded-xl bg-zinc-900 p-4"
+          onSubmit={async (e) => {
+            e.preventDefault()
+            const f = new FormData(e.currentTarget)
+            const text = (k: string) => String(f.get(k) ?? '').trim() || undefined
+            const who = text('who') ?? ''
+            setSetting('name', who)
+            const rec = await addRecord<CheckRec>({
+              kind: 'check',
+              title: list.title,
+              service: service.name,
+              done: count,
+              total: items.length,
+              who,
+              note: text('note'),
+              next: text('next'),
+            })
+            setReport({ key, rec })
+          }}
+        >
+          <label className="block">
+            <span className="text-zinc-400">담당자 이름</span>
+            <input
+              name="who"
+              defaultValue={getSetting('name')}
+              className="mt-1 block min-h-12 w-full rounded-lg bg-zinc-800 px-3"
+            />
+          </label>
+          <label className="block">
+            <span className="text-zinc-400">특이사항(없으면 비워 두세요)</span>
+            <textarea
+              name="note"
+              rows={2}
+              className="mt-1 block w-full rounded-lg bg-zinc-800 p-3"
+            />
+          </label>
+          <label className="block">
+            <span className="text-zinc-400">다음 사람에게(홈 화면에 보여요)</span>
+            <textarea
+              name="next"
+              rows={2}
+              className="mt-1 block w-full rounded-lg bg-zinc-800 p-3"
+            />
+          </label>
+          <button
+            type="submit"
+            className="min-h-14 w-full rounded-xl bg-amber-500 text-lg font-bold text-zinc-950"
+          >
+            기록하고 보고문 만들기
+          </button>
+        </form>
       ) : (
         <button
           type="button"
