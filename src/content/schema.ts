@@ -132,20 +132,40 @@ const freq = z
   .max(20000, '주파수는 20–20000Hz 사이여야 합니다')
 
 export const eqmapSchema = z.array(
-  z.strictObject({
-    id,
-    label: text,
-    sources: z.array(text).min(1),
-    freq,
-    search: z.tuple([freq, freq]),
-    gain: z
-      .number()
-      .min(-15, '게인은 ±15dB 안이어야 합니다')
-      .max(15, '게인은 ±15dB 안이어야 합니다'),
-    q: z.number().min(0.3, 'Q는 0.3–10 사이여야 합니다').max(10, 'Q는 0.3–10 사이여야 합니다'),
-    first: text.optional(),
-    fallback: text.optional(),
-  }),
+  z
+    .strictObject({
+      id,
+      label: text,
+      sources: z.array(text).min(1),
+      freq,
+      search: z.tuple([freq, freq]),
+      type: z.enum(['PEQ', 'VEQ', 'LShv', 'HShv', 'LCut', 'HCut']).default('PEQ'), // X32 EQ 형태 표기
+      gain: z
+        .number()
+        .min(-15, '게인은 ±15dB 안이어야 합니다')
+        .max(15, '게인은 ±15dB 안이어야 합니다')
+        .optional(),
+      q: z
+        .number()
+        .min(0.3, 'Q는 0.3–10 사이여야 합니다')
+        .max(10, 'Q는 0.3–10 사이여야 합니다')
+        .optional(),
+      first: text.optional(),
+      fallback: text.optional(),
+    })
+    .superRefine((e, ctx) => {
+      // 로우컷·하이컷은 주파수만, 쉘프는 게인까지, 피킹은 게인과 Q 모두 필요하다
+      const cut = e.type === 'LCut' || e.type === 'HCut'
+      const peak = e.type === 'PEQ' || e.type === 'VEQ'
+      if (!cut && e.gain === undefined)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['gain'],
+          message: `${e.type}에는 gain(dB)이 필요합니다`,
+        })
+      if (peak && e.q === undefined)
+        ctx.addIssue({ code: 'custom', path: ['q'], message: `${e.type}에는 q가 필요합니다` })
+    }),
 )
 
 export const glossarySchema = z.array(

@@ -120,4 +120,17 @@ describe('checkContent', () => {
       'eqmap.yaml – [0].gain: 게인은 ±15dB 안이어야 합니다',
     ])
   })
+
+  it('6: eqmap 형태별로 필요한 값이 없으면 알린다', () => {
+    const eq = [
+      '- { id: a, label: 답답해요, sources: [speech], freq: 300, search: [200, 400] }',
+      '- { id: b, label: 고음, sources: [speech], freq: 10000, search: [8000, 16000], type: HShv }',
+      '- { id: c, label: 쿵쿵, sources: [speech], freq: 100, search: [80, 120], type: LCut }',
+    ].join('\n')
+    expect(check({ 'eqmap.yaml': eq })).toEqual([
+      'eqmap.yaml – [0].gain: PEQ에는 gain(dB)이 필요합니다',
+      'eqmap.yaml – [0].q: PEQ에는 q가 필요합니다',
+      'eqmap.yaml – [1].gain: HShv에는 gain(dB)이 필요합니다',
+    ])
+  })
 })
