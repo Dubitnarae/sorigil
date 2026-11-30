@@ -67,6 +67,9 @@ export default function Home() {
         <Link to="/settings" className="flex min-h-12 items-center rounded-lg bg-zinc-900 px-4">
           설정
         </Link>
+        <Link to="/editor" className="flex min-h-12 items-center rounded-lg bg-zinc-900 px-4">
+          콘텐츠 편집
+        </Link>
       </nav>
     </section>
   )

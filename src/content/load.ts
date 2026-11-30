@@ -6,7 +6,7 @@ const raw = import.meta.glob<string>('/content/**/*.yaml', {
   import: 'default',
   eager: true,
 })
-const files: ContentFiles = Object.fromEntries(
+export const files: ContentFiles = Object.fromEntries(
   Object.entries(raw).map(([path, text]) => [path.replace(/^\/content\//, ''), text]),
 )
 
