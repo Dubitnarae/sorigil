@@ -12,7 +12,8 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "content:check": "node scripts/check-content.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "import:x32": "node scripts/import-x32-scene.ts"
   },
   "dependencies": {
     "es-hangul": "^2.4.0",
