@@ -73,7 +73,10 @@ describe('validate', () => {
   })
 
   it('닿지 않는 노드를 알린다', () => {
-    const t = nodes({ ...tree.nodes, lonely: { do: 'x', options: [{ label: 'a', end: 'solved' }] } })
+    const t = nodes({
+      ...tree.nodes,
+      lonely: { do: 'x', options: [{ label: 'a', end: 'solved' }] },
+    })
     expect(validate(t)).toEqual(['lonely 노드는 start에서 닿지 않습니다'])
   })
 

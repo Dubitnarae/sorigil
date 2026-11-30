@@ -4,9 +4,7 @@ import * as z from 'zod'
 z.config(z.locales.ko())
 
 const text = z.string().trim().min(1, '빈 글자입니다')
-const id = z
-  .string()
-  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'id는 영어 소문자·숫자·하이픈(-)만 씁니다')
+const id = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'id는 영어 소문자·숫자·하이픈(-)만 씁니다')
 
 const hotspot = z.strictObject({
   id,
@@ -26,7 +24,7 @@ export const siteSchema = z.strictObject({
         weekday: z.int().min(0).max(6),
         scene: z.int().min(1).max(100),
         before: id,
-        after: id,
+        after: id.optional(), // 예배 후 체크리스트가 없는 예배도 있다
       }),
     )
     .min(1),
@@ -137,7 +135,10 @@ export const eqmapSchema = z.array(
     sources: z.array(text).min(1),
     freq,
     search: z.tuple([freq, freq]),
-    gain: z.number().min(-15, '게인은 ±15dB 안이어야 합니다').max(15, '게인은 ±15dB 안이어야 합니다'),
+    gain: z
+      .number()
+      .min(-15, '게인은 ±15dB 안이어야 합니다')
+      .max(15, '게인은 ±15dB 안이어야 합니다'),
     q: z.number().min(0.3, 'Q는 0.3–10 사이여야 합니다').max(10, 'Q는 0.3–10 사이여야 합니다'),
     first: text.optional(),
     fallback: text.optional(),

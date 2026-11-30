@@ -5,12 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "npm run content:check && tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "content:check": "node scripts/check-content.ts"
   },
   "dependencies": {
     "js-yaml": "^5.5.0",
