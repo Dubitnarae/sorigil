@@ -28,7 +28,15 @@ test('체크 도중 앱을 닫았다 열어도 체크 상태가 남는다', asyn
 })
 
 test('360px 폭에서 가로로 넘치지 않는다', async ({ page }) => {
-  for (const path of ['./', './#/check', './#/trouble', './#/trouble/howling', './#/gear']) {
+  for (const path of [
+    './',
+    './#/check',
+    './#/trouble',
+    './#/trouble/howling',
+    './#/gear',
+    './#/eq?src=말씀&sym=voice-muddy',
+    './#/glossary',
+  ]) {
     await page.goto(path)
     const width = await page.evaluate<number>('document.documentElement.scrollWidth')
     expect(width, path).toBeLessThanOrEqual(360)

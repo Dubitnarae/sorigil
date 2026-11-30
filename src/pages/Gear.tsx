@@ -1,3 +1,4 @@
+import PhotoSpots from '../components/PhotoSpots'
 import { content } from '../content/load'
 
 const { site, channels } = content
@@ -78,6 +79,14 @@ export default function Gear() {
           </ul>
         </div>
       )}
+
+      {site.photos?.map((p) => (
+        <div key={p.id} className="space-y-2">
+          <h2 className="text-lg font-semibold text-zinc-300">사진에서 찾기</h2>
+          <p className="text-zinc-400">점을 누르면 이름이 보여요.</p>
+          <PhotoSpots photo={p} />
+        </div>
+      ))}
 
       {site.power && (
         <div className="grid gap-4 sm:grid-cols-2">

@@ -1,6 +1,8 @@
 import { get, set } from 'idb-keyval'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
+import Glossed from '../components/Glossed'
+import { HotspotPhoto } from '../components/PhotoSpots'
 import { content } from '../content/load'
 import { localDate, suggestService } from '../engine/day'
 
@@ -128,7 +130,7 @@ export default function Checklist() {
           <h2 className="text-lg font-semibold text-zinc-300">{sec.title}</h2>
           {sec.items.map((it) => {
             const on = checked.has(it.id)
-            const hasInfo = it.detail || it.photo
+            const hasInfo = it.detail || it.photo || it.hotspot
             return (
               <div
                 key={it.id}
@@ -168,7 +170,12 @@ export default function Checklist() {
                 </div>
                 {open === it.id && (
                   <div className="space-y-2 px-3 pb-3 text-zinc-300">
-                    {it.detail && <p>{it.detail}</p>}
+                    {it.detail && (
+                      <p>
+                        <Glossed text={it.detail} />
+                      </p>
+                    )}
+                    {it.hotspot && <HotspotPhoto id={it.hotspot} />}
                     {it.photo && (
                       <img
                         src={import.meta.env.BASE_URL + it.photo}

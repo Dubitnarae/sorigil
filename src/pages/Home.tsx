@@ -37,12 +37,15 @@ export default function Home() {
         <Link to="/gear" className={`${big} bg-zinc-800`}>
           우리 장비
         </Link>
-        {/* EQ 지도는 Phase 2 */}
-        <span aria-disabled className={`${big} flex-col bg-zinc-900 text-zinc-500`}>
+        <Link to="/eq" className={`${big} bg-zinc-800`}>
           EQ 지도
-          <span className="text-sm font-normal">준비 중</span>
-        </span>
+        </Link>
       </div>
+      <nav aria-label="메뉴" className="flex flex-wrap gap-2">
+        <Link to="/glossary" className="flex min-h-12 items-center rounded-lg bg-zinc-900 px-4">
+          용어 사전
+        </Link>
+      </nav>
     </section>
   )
 }

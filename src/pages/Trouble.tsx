@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
+import Glossed from '../components/Glossed'
+import { HotspotPhoto } from '../components/PhotoSpots'
 import { content } from '../content/load'
 import type { Tree } from '../content/schema'
 import { matches } from '../engine/search'
@@ -117,10 +119,13 @@ function Stepper({ tree }: { tree: Tree }) {
           <p className="text-sm font-semibold text-amber-400">
             {node.ask ? '확인해 주세요' : '이렇게 해 보세요'}
           </p>
-          <p className="text-xl leading-relaxed">{node.ask ?? node.do}</p>
+          <p className="text-xl leading-relaxed">
+            <Glossed text={node.ask ?? node.do!} />
+          </p>
           {node.photo && (
             <img src={import.meta.env.BASE_URL + node.photo} alt="" className="rounded-lg" />
           )}
+          {node.hotspot && <HotspotPhoto key={node.hotspot} id={node.hotspot} />}
           <div className="space-y-2">
             {node.options.map((o, i) => (
               <button

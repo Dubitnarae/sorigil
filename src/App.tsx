@@ -3,7 +3,9 @@ import FontSizeButton from './components/FontSizeButton'
 import TabBar from './components/TabBar'
 import UpdatePrompt from './components/UpdatePrompt'
 import Checklist from './pages/Checklist'
+import EqMap from './pages/EqMap'
 import Gear from './pages/Gear'
+import Glossary from './pages/Glossary'
 import Home from './pages/Home'
 import Trouble from './pages/Trouble'
 
@@ -24,6 +26,8 @@ export default function App() {
           <Route path="/trouble" element={<Trouble />} />
           <Route path="/trouble/:id" element={<Trouble />} />
           <Route path="/gear" element={<Gear />} />
+          <Route path="/eq" element={<EqMap />} />
+          <Route path="/glossary" element={<Glossary />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
