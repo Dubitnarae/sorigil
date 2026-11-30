@@ -1,3 +1,29 @@
+import { HashRouter, Navigate, Route, Routes } from 'react-router'
+import TabBar from './components/TabBar'
+import Checklist from './pages/Checklist'
+import Gear from './pages/Gear'
+import Home from './pages/Home'
+import Trouble from './pages/Trouble'
+
 export default function App() {
-  return <h1 className="p-4 text-2xl font-bold">소리길</h1>
+  return (
+    <HashRouter>
+      <header className="sticky top-0 z-10 border-b border-zinc-800 bg-zinc-950/95">
+        <div className="mx-auto flex min-h-14 max-w-3xl items-center px-4">
+          <span className="text-lg font-bold">소리길</span>
+        </div>
+      </header>
+      {/* 하단 탭에 가리지 않게 아래 여백 */}
+      <main className="mx-auto max-w-3xl px-4 pt-4 pb-28">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/check" element={<Checklist />} />
+          <Route path="/trouble" element={<Trouble />} />
+          <Route path="/gear" element={<Gear />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
+      <TabBar />
+    </HashRouter>
+  )
 }
