@@ -137,7 +137,7 @@ test('가짜 X32 에서 MUTE 를 누르면 1초 안에 앱에 온다, 쓰기는 
   )
   assert.equal(state.channels[2].on, true)
   assert.equal(state.channels[0].fader, 0)
-  await until(() => state.channels[16].gain === 24 && state.channels[0].phantom === true)
+  await until(() => state.channels[16].gain === 25 && state.channels[0].phantom === true)
   assert.equal(state.channels[16].headamp, 32)
   await until(() => meters)
   assert.equal(meters.length, 32)

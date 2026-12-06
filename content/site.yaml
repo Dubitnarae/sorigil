@@ -26,6 +26,7 @@ mixer:
   rta: true
   muteGroups: 6
   dcaGroups: 8
+  gainTarget: { low: -18, high: -12 } # 사운드체크 때 미터 최고값(dBFS)이 이 사이면 게인 적당
 scenes:
   - { number: 1, name: 주일예배, use: 주일 낮 예배 }
 power: # 앰프·파워드 스피커는 가장 나중에 켜고 가장 먼저 끈다

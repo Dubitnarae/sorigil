@@ -44,6 +44,8 @@ export const siteSchema = z.strictObject({
     rta: z.boolean().optional(),
     muteGroups: z.int().min(0).optional(),
     dcaGroups: z.int().min(0).optional(),
+    // 사운드체크 때 미터 최고값이 이 사이면 게인이 적당(dBFS). 없으면 -18 ~ -12
+    gainTarget: z.strictObject({ low: z.number().max(0), high: z.number().max(0) }).optional(),
   }),
   scenes: z
     .array(z.strictObject({ number: z.int().min(1).max(100), name: text, use: text.optional() }))

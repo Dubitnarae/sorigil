@@ -4,6 +4,8 @@
 // 라우팅은 이 교회처럼 입력 1–16 = 본체 단자, 17–32 = AES50 A 무대 박스.
 // 받은 메시지 중 인자가 있는 것(쓰기)이 오면 stderr 에 '쓰기 시도' 로 적는다(읽기 전용 시험용).
 import dgram from 'node:dgram'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { decode, encode } from './osc.mjs'
 import { headampOf } from './x32.mjs'
@@ -26,8 +28,15 @@ routing.forEach((v, i) =>
 )
 const three = (n) => String(n).padStart(3, '0')
 const headamp = (c) => `/headamp/${three(headampOf(c, routing))}`
+// 시작 게인은 채널 맵(channels.yaml start.gain)과 같게, 없으면 +24dB
+const startGain = {}
+const yaml = readFileSync(join(import.meta.dirname, '..', 'content', 'channels.yaml'), 'utf8')
+for (const [, ch, body] of yaml.matchAll(/^- ch: (\d+)\r?\n((?:[ #].*\r?\n?)*)/gm)) {
+  const g = body.match(/gain: ([+-]?[\d.]+)dB/)
+  if (g) startGain[+ch] = +g[1]
+}
 for (let c = 1; c <= 32; c++) {
-  vals.set(`${headamp(c)}/gain`, { t: 'f', v: 0.5 }) // +24dB
+  vals.set(`${headamp(c)}/gain`, { t: 'f', v: ((startGain[c] ?? 24) + 12) / 72 })
   vals.set(`${headamp(c)}/phantom`, { t: 'i', v: c === 1 ? 1 : 0 })
 }
 const levels = Array.from({ length: 32 }, (_, i) => (i < 3 ? 0.3 : 0))
