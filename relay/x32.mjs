@@ -26,11 +26,40 @@ export function isReadOnly(address, args = []) {
   )
 }
 
+/** X32 프리앰프 게인 값(0–1) → dB(-12 ~ +60 직선), 0.5dB 단위 */
+export const headampToDb = (f) => Math.round((f * 72 - 12) * 2) / 2
+
+export const ROUTE_BLOCKS = ['1-8', '9-16', '17-24', '25-32']
+
+/**
+ * 입력 라우팅 번호(/config/routing/IN/1-8 등의 값) → 그 묶음 첫 단자의 headamp 번호.
+ * 0–3 = 본체 AN(000–031), 4–9 = AES50 A(032–079), 10–15 = AES50 B(080–127), 그 밖(CARD 등)은 프리앰프 없음.
+ * src/engine/x32scene.ts routeBase 와 같은 규칙.
+ */
+export function routeBase(e) {
+  if (e >= 0 && e <= 3) return e * 8
+  if (e >= 4 && e <= 9) return 32 + (e - 4) * 8
+  if (e >= 10 && e <= 15) return 80 + (e - 10) * 8
+}
+
+/** 채널 입력 소스(1–32 = 입력 N) → headamp 번호. 프리앰프가 없으면 undefined */
+export function headampOf(source, routing) {
+  if (!(source >= 1 && source <= 32)) return
+  const base = routeBase(routing[Math.floor((source - 1) / 8)])
+  return base === undefined ? undefined : base + ((source - 1) % 8)
+}
+
 /** 처음에 물어볼 주소 */
 export function queries() {
   const q = ['/info', '/-show/prepos/current', '/main/st/mix/on', '/main/st/mix/fader']
+  for (const b of ROUTE_BLOCKS) q.push(`/config/routing/IN/${b}`)
   for (let c = 1; c <= CHANNELS; c++)
-    q.push(`/ch/${two(c)}/config/name`, `/ch/${two(c)}/mix/on`, `/ch/${two(c)}/mix/fader`)
+    q.push(
+      `/ch/${two(c)}/config/name`,
+      `/ch/${two(c)}/mix/on`,
+      `/ch/${two(c)}/mix/fader`,
+      `/ch/${two(c)}/config/source`,
+    )
   for (let g = 1; g <= MUTE_GROUPS; g++) q.push(`/config/mute/${g}`)
   for (let d = 1; d <= DCAS; d++) q.push(`/dca/${d}/on`, `/dca/${d}/fader`)
   return q
@@ -46,7 +75,13 @@ export function emptyState() {
       name: '',
       on: true,
       fader: 0,
+      source: 0, // 입력 소스 번호(1–32 = 입력 N)
+      headamp: null, // 프리앰프 번호, 없으면 null
+      gain: null, // 프리앰프 게인 dB, 모르면 null
+      phantom: null,
     })),
+    routing: [0, 1, 2, 3], // X32 기본값: 입력 1–32 = 본체 단자
+    headamps: {}, // 받은 프리앰프 값 { 번호: { gain, phantom } }
     muteGroups: Array(MUTE_GROUPS).fill(false),
     dca: Array.from({ length: DCAS }, (_, i) => ({ n: i + 1, on: true, fader: 0 })),
   }
@@ -59,8 +94,35 @@ export function emptyState() {
 export function apply(state, { address, args }, ask = []) {
   const v = args[0]
   let m
+  // 라우팅·소스가 바뀌면 채널마다 프리앰프 번호를 다시 정하고, 모르는 프리앰프 값은 묻는다
+  const relink = () => {
+    for (const c of state.channels) {
+      const h = headampOf(c.source, state.routing) ?? null
+      c.headamp = h
+      const known = h === null ? undefined : state.headamps[h]
+      c.gain = known?.gain ?? null
+      c.phantom = known?.phantom ?? null
+      if (h !== null && !known) {
+        state.headamps[h] = {}
+        ask.push(`/headamp/${three(h)}/gain`, `/headamp/${three(h)}/phantom`)
+      }
+    }
+  }
   if ((m = address.match(/^\/ch\/(\d\d)\/config\/name$/))) state.channels[+m[1] - 1].name = v
-  else if ((m = address.match(/^\/ch\/(\d\d)\/mix\/on$/))) state.channels[+m[1] - 1].on = v === 1
+  else if ((m = address.match(/^\/ch\/(\d\d)\/config\/source$/))) {
+    state.channels[+m[1] - 1].source = v
+    relink()
+  } else if ((m = address.match(/^\/config\/routing\/IN\/(\d+-\d+)$/))) {
+    const i = ROUTE_BLOCKS.indexOf(m[1])
+    if (i < 0) return false
+    state.routing[i] = v
+    relink()
+  } else if ((m = address.match(/^\/headamp\/(\d{3})\/(gain|phantom)$/))) {
+    const h = +m[1]
+    const val = m[2] === 'gain' ? headampToDb(v) : v === 1
+    ;(state.headamps[h] ??= {})[m[2]] = val
+    for (const c of state.channels) if (c.headamp === h) c[m[2]] = val
+  } else if ((m = address.match(/^\/ch\/(\d\d)\/mix\/on$/))) state.channels[+m[1] - 1].on = v === 1
   else if ((m = address.match(/^\/ch\/(\d\d)\/mix\/fader$/)))
     state.channels[+m[1] - 1].fader = faderToDb(v)
   else if ((m = address.match(/^\/config\/mute\/(\d)$/))) state.muteGroups[+m[1] - 1] = v === 1

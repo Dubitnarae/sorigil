@@ -4,7 +4,16 @@ import { spawn } from 'node:child_process'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { decode, encode } from './osc.mjs'
-import { apply, emptyState, faderToDb, isReadOnly, meterLevels, queries } from './x32.mjs'
+import {
+  apply,
+  emptyState,
+  faderToDb,
+  headampOf,
+  headampToDb,
+  isReadOnly,
+  meterLevels,
+  queries,
+} from './x32.mjs'
 
 test('OSC 만들기·읽기', () => {
   const buf = encode('/ch/01/config/name', [
@@ -48,6 +57,34 @@ test('받은 값으로 상태 만들기, 씬이 바뀌면 이름을 묻는다', 
   assert.deepEqual(ask, ['/-show/showfile/scene/004/name'])
   assert.deepEqual(s.scene, { index: 4, name: '주일예배' })
   assert.equal(apply(s, { address: '/ch/01/eq/1/f', args: [0.5] }), false)
+})
+
+test('라우팅·소스로 프리앰프를 찾아 게인을 묻는다(이 교회: 17–32 = AES50 A)', () => {
+  assert.equal(headampToDb(0), -12)
+  assert.equal(headampToDb(1), 60)
+  assert.equal(headampToDb(0.5), 24)
+  const routing = [0, 1, 4, 5]
+  assert.equal(headampOf(1, routing), 0)
+  assert.equal(headampOf(16, routing), 15)
+  assert.equal(headampOf(17, routing), 32)
+  assert.equal(headampOf(33, routing), undefined) // AUX 는 프리앰프 없음
+  assert.equal(headampOf(1, [16, 1, 2, 3]), undefined) // CARD
+
+  const s = emptyState()
+  const ask = []
+  apply(s, { address: '/config/routing/IN/17-24', args: [4] }, ask)
+  apply(s, { address: '/ch/18/config/source', args: [17] }, ask)
+  assert.equal(s.channels[17].headamp, 32)
+  assert.ok(ask.includes('/headamp/032/gain') && ask.includes('/headamp/032/phantom'))
+  apply(s, { address: '/headamp/032/gain', args: [0.5] })
+  apply(s, { address: '/headamp/032/phantom', args: [1] })
+  assert.equal(s.channels[17].gain, 24)
+  assert.equal(s.channels[17].phantom, true)
+  // 같은 프리앰프를 쓰는 다른 채널은 다시 묻지 않고 값을 받는다
+  const again = []
+  apply(s, { address: '/ch/19/config/source', args: [17] }, again)
+  assert.equal(s.channels[18].gain, 24)
+  assert.ok(!again.includes('/headamp/032/gain'))
 })
 
 test('미터 블롭(리틀 엔디언)', () => {
@@ -100,6 +137,8 @@ test('가짜 X32 에서 MUTE 를 누르면 1초 안에 앱에 온다, 쓰기는 
   )
   assert.equal(state.channels[2].on, true)
   assert.equal(state.channels[0].fader, 0)
+  await until(() => state.channels[16].gain === 24 && state.channels[0].phantom === true)
+  assert.equal(state.channels[16].headamp, 32)
   await until(() => meters)
   assert.equal(meters.length, 32)
 
@@ -110,6 +149,9 @@ test('가짜 X32 에서 MUTE 를 누르면 1초 안에 앱에 온다, 쓰기는 
 
   fake.stdin.write('group 2\nscene 1\n')
   await until(() => state.muteGroups[1] && state.scene.name === '수요예배', 1000)
+
+  fake.stdin.write('gain 17 30\nlevel 5 0.5\n')
+  await until(() => state.channels[16].gain === 30 && meters[4] === 0.5, 1000)
   ws.close()
   assert.equal(writes, '')
 })
