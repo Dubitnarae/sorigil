@@ -58,15 +58,16 @@
   phantom: false
   start: { gain: +32dB, lowCut: 163Hz, fader: 0dB }
 - ch: 9
-  name: 드럼 마이크 1
+  name: 드럼 마이크 L
   lcd: Drums R
   color: BL
   kind: wired
   source: IN09
   phantom: false
   start: { gain: +18.5dB, lowCut: 30Hz, fader: -1dB }
+  note: X32 화면 이름은 Drums R 로 잘못 붙어 있지만 이 채널이 L 이에요
 - ch: 10
-  name: 드럼 마이크 2
+  name: 드럼 마이크 R
   lcd: Drums R
   color: BL
   kind: wired
@@ -98,7 +99,7 @@
   phantom: false
   start: { gain: +9dB, lowCut: 110Hz, fader: -22.3dB }
 - ch: 16
-  name: FOH 마이크
+  name: 방송실 마이크
   lcd: FOH
   color: YE
   kind: wired
