@@ -1,5 +1,5 @@
 // npm run import:x32 [씬 파일] — X32 씬(.scn)으로 content/channels.yaml 초안을 만든다(PLAN.md 6.3).
-// 파일을 주지 않으면 x32/ 폴더에서 가장 최근 .scn 을 쓴다. 한국어 이름·메모는 그대로 둔다.
+// 파일을 주지 않으면 x32/·Scenes/ 폴더에서 가장 최근 .scn 을 쓴다(두 폴더 모두 저장소 제외). 한국어 이름·메모는 그대로 둔다.
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { dump, load } from 'js-yaml'
@@ -11,26 +11,28 @@ const target = join(root, 'content', 'channels.yaml')
 
 function pickScene(): string {
   if (process.argv[2]) return process.argv[2]
-  const dir = join(root, 'x32')
   let names: string[] = []
-  try {
-    names = readdirSync(dir).filter((f) => f.toLowerCase().endsWith('.scn'))
-  } catch {
-    // 폴더가 없으면 아래에서 안내한다
-  }
+  for (const dir of ['x32', 'Scenes'].map((d) => join(root, d)))
+    try {
+      names.push(
+        ...readdirSync(dir)
+          .filter((f) => f.toLowerCase().endsWith('.scn'))
+          .map((f) => join(dir, f)),
+      )
+    } catch {
+      // 폴더가 없으면 건너뛴다
+    }
   if (!names.length) {
-    console.error('x32/ 폴더에 씬 파일(.scn)이 없어요.')
+    console.error('x32/ 나 Scenes/ 폴더에 씬 파일(.scn)이 없어요.')
     console.error(
-      'X32에서 USB 메모리로 씬을 내보낸 뒤, 그 .scn 파일을 x32/ 폴더에 넣고 다시 실행하세요.',
+      'X32에서 USB 메모리로 씬을 내보낸 뒤, 그 .scn 파일을 Scenes/ 폴더에 넣고 다시 실행하세요.',
     )
     process.exit(1)
   }
-  const newest = names
-    .map((f) => ({ f, t: statSync(join(dir, f)).mtimeMs }))
-    .sort((a, b) => b.t - a.t)[0].f
+  const newest = names.map((f) => ({ f, t: statSync(f).mtimeMs })).sort((a, b) => b.t - a.t)[0].f
   if (names.length > 1)
     console.log(`씬 파일이 ${names.length}개라 가장 최근 것을 씁니다: ${newest}`)
-  return join(dir, newest)
+  return newest
 }
 
 const file = pickScene()

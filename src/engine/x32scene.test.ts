@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Channel } from '../content/schema.ts'
-import { mergeChannels, parseScene, sourceName, tokens } from './x32scene.ts'
+import { mergeChannels, parseScene, routeBase, sourceName, tokens } from './x32scene.ts'
 
 // 실제 씬 파일 모양을 흉내 낸 조각(이름·값은 가짜)
 const scene = [
@@ -95,7 +95,7 @@ describe('X32 씬 파일', () => {
       { ch: 40, name: '예비', kind: 'line' },
     ]
     const out = mergeChannels(existing, parseScene(scene))
-    expect(out.map((c) => c.ch)).toEqual([1, 2, 5, 6, 40])
+    expect(out.map((c) => c.ch)).toEqual([1, 2, 5, 40])
     expect(out[0]).toEqual({
       ch: 1,
       name: '목사님 핀마이크',
@@ -114,7 +114,29 @@ describe('X32 씬 파일', () => {
       source: 'USB L',
       start: { gain: '+10dB', fader: '-10dB' },
     })
-    expect(out[3]).toEqual({ ch: 6, name: '6번 채널', kind: 'line' })
-    expect(out[4]).toEqual(existing[2])
+    expect(out[3]).toEqual(existing[2]) // 이름 없는 6번은 새로 만들지 않는다
+  })
+
+  it('라우팅을 읽어 무대 박스(AES50) 입력의 게인을 찾는다', () => {
+    expect(
+      ['AN1-8', 'AN9-16', 'A1-8', 'A9-16', 'B41-48', 'CARD1-8', 'AUX1-4'].map(routeBase),
+    ).toEqual([0, 8, 32, 40, 120, undefined, undefined])
+    const chans = parseScene(
+      [
+        '/config/routing/IN AN1-8 AN9-16 A1-8 CARD1-8 AUX1-4',
+        '/ch/16/config "FOH" 1 YE 16',
+        '/ch/17/config "PIN" 53 RD 17',
+        '/ch/26/config "CARD" 1 YE 26',
+        '/headamp/015 +46.0 OFF',
+        '/headamp/016 +0.0 OFF',
+        '/headamp/032 +25.0 ON',
+        '/headamp/025 +10.0 OFF',
+      ].join('\n'),
+    )
+    expect(chans.map((c) => [c.ch, c.gain, c.phantom])).toEqual([
+      [16, '+46dB', false],
+      [17, '+25dB', true],
+      [26, undefined, undefined],
+    ])
   })
 })

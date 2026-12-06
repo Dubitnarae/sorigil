@@ -1,27 +1,171 @@
-# 채널 맵(샘플). 나중에 X32 씬 파일로 초안을 만든다(npm run import:x32, Phase 2).
+# 채널 맵. X32 씬 파일로 만든 초안을 사람이 고친다(npm run import:x32).
+# 씬에서 오는 칸(lcd·color·source·phantom·start)은 다시 가져오면 바뀌고,
+# name(앱에 보일 한국어 이름)·kind·device·photo·note 는 그대로 남는다.
 - ch: 1
-  name: 목사님 핀마이크
-  lcd: PASTOR # X32 채널 LCD에 입력된 이름 그대로
-  color: YE
-  kind: wireless
+  name: 강대상 구즈넥 마이크
+  lcd: Goose
+  color: RD
+  kind: wired
   source: IN01
-  device: 무선 수신기 A
+  phantom: true
+  start: { gain: +25dB, lowCut: 173Hz, fader: 0dB }
+- ch: 3
+  name: 보컬 1
+  lcd: Vox 1
+  color: YE
+  kind: wired
+  source: IN03
   phantom: false
-  start: { gain: +30dB, lowCut: 100Hz, fader: 0dB }
-  note: AA 배터리 2개, 예배마다 새것으로 교체
-- ch: 2
-  name: 찬양 인도 마이크
-  lcd: LEAD
-  kind: wireless
-  source: IN02
-  device: 무선 수신기 B
+  start: { gain: +32dB, lowCut: 184Hz, fader: -4.1dB }
+- ch: 4
+  name: 보컬 2
+  lcd: Vox 2
+  color: YE
+  kind: wired
+  source: IN04
   phantom: false
-  start: { gain: +25dB, lowCut: 100Hz, fader: 0dB }
+  start: { gain: +32dB, lowCut: 163Hz, fader: -3.9dB }
 - ch: 5
-  name: MR 노트북
-  lcd: MR
-  kind: line
+  name: 보컬 3
+  lcd: Vox 3
+  color: YE
+  kind: wired
   source: IN05
-  device: 노트북 이어폰 단자에서 DI 박스로
   phantom: false
-  start: { gain: +10dB, lowCut: 끔, fader: -10dB }
+  start: { gain: +32dB, lowCut: 163Hz, fader: -4.1dB }
+- ch: 6
+  name: 보컬 4
+  lcd: Vox 4
+  color: YE
+  kind: wired
+  source: IN06
+  phantom: false
+  start: { gain: +32dB, lowCut: 163Hz, fader: -3.9dB }
+- ch: 7
+  name: 보컬 5
+  lcd: Vox 5
+  color: YE
+  kind: wired
+  source: IN07
+  phantom: false
+  start: { gain: +32dB, lowCut: 163Hz, fader: -3.3dB }
+- ch: 8
+  name: 인도자 보컬
+  lcd: LVox6
+  color: GN
+  kind: wired
+  source: IN08
+  phantom: false
+  start: { gain: +32dB, lowCut: 163Hz, fader: 0dB }
+- ch: 9
+  name: 드럼 마이크 1
+  lcd: Drums R
+  color: BL
+  kind: wired
+  source: IN09
+  phantom: false
+  start: { gain: +18.5dB, lowCut: 30Hz, fader: -1dB }
+- ch: 10
+  name: 드럼 마이크 2
+  lcd: Drums R
+  color: BL
+  kind: wired
+  source: IN10
+  phantom: false
+  start: { gain: +18.5dB, lowCut: 30Hz, fader: -1dB }
+- ch: 11
+  name: 베이스
+  lcd: Bass
+  color: YE
+  kind: line
+  source: IN11
+  phantom: false
+  start: { gain: +21.5dB, lowCut: 35Hz, fader: -4dB }
+- ch: 12
+  name: 일렉 기타
+  lcd: EGtr
+  color: MG
+  kind: line
+  source: IN12
+  phantom: false
+  start: { gain: +17dB, lowCut: 124Hz, fader: -4.9dB }
+- ch: 13
+  name: 어쿠스틱 기타
+  lcd: AGtr
+  color: MG
+  kind: line
+  source: IN13
+  phantom: false
+  start: { gain: +9dB, lowCut: 110Hz, fader: -22.3dB }
+- ch: 16
+  name: FOH 마이크
+  lcd: FOH
+  color: YE
+  kind: wired
+  source: IN16
+  phantom: false
+  start: { gain: +46dB, lowCut: 끔, fader: -∞dB }
+- ch: 17
+  name: 설교 핀마이크
+  lcd: PIN
+  color: RD
+  kind: wireless
+  source: IN17
+  phantom: false
+  start: { gain: +25dB, lowCut: 149Hz, fader: 0dB }
+- ch: 18
+  name: 무선 마이크 2
+  lcd: WL 2
+  color: RDi
+  kind: wireless
+  source: IN18
+  phantom: false
+  start: { gain: +17dB, lowCut: 184Hz, fader: 0dB }
+- ch: 19
+  name: 무선 마이크 3
+  lcd: WL 3
+  color: GNi
+  kind: wireless
+  source: IN19
+  phantom: false
+  start: { gain: +12dB, lowCut: 173Hz, fader: -0.2dB }
+- ch: 20
+  name: 무선 마이크 4
+  lcd: WL 4
+  color: GNi
+  kind: wireless
+  source: IN20
+  phantom: false
+  start: { gain: +25dB, lowCut: 140Hz, fader: -2.2dB }
+- ch: 21
+  name: 메인 건반 L
+  lcd: 1st. Keys L
+  color: YE
+  kind: line
+  source: IN21
+  phantom: false
+  start: { gain: +30dB, lowCut: 73Hz, fader: -3dB }
+- ch: 22
+  name: 메인 건반 R
+  lcd: 1st. Keys R
+  color: YE
+  kind: line
+  source: IN22
+  phantom: false
+  start: { gain: +30dB, lowCut: 73Hz, fader: -3dB }
+- ch: 23
+  name: 두 번째 건반(신스)
+  lcd: 2nd. Synth
+  color: YE
+  kind: line
+  source: IN23
+  phantom: false
+  start: { gain: +15dB, lowCut: 104Hz, fader: -3.2dB }
+- ch: 24
+  name: 토크백 마이크
+  lcd: talk
+  color: BL
+  kind: wired
+  source: IN24
+  phantom: false
+  start: { gain: +48.5dB, lowCut: 163Hz, fader: -∞dB }

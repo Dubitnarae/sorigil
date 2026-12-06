@@ -4,6 +4,7 @@
 //   /ch/01/preamp +0.0 OFF ON 24 101    트림, 위상, 로우컷 켜짐, 기울기, 로우컷 Hz
 //   /ch/01/mix ON -10.0 ON +0 OFF -oo   켜짐(MUTE 아님), 페이더 dB, …
 //   /headamp/000 +30.0 ON               프리앰프 게인, 48V
+//   /config/routing/IN AN1-8 AN9-16 A1-8 A9-16 AUX1-4   입력 1–8·9–16·17–24·25–32 이 어느 단자에서 오는지
 import type { Channel } from '../content/schema.ts'
 
 export interface SceneChannel {
@@ -34,12 +35,21 @@ export function sourceName(n: number): string | undefined {
   if (n >= 49 && n <= 64) return `BUS${two(n - 48)}`
 }
 
+/** 라우팅 묶음 이름 → 그 묶음 첫 단자의 headamp 번호. AN=본체(000–031), A=AES50 A(032–079), B=AES50 B(080–127). CARD·AUX 는 프리앰프 없음 */
+export function routeBase(block: string): number | undefined {
+  const m = block.match(/^(AN|A|B)(\d+)-/)
+  if (!m) return
+  return { AN: 0, A: 32, B: 80 }[m[1] as 'AN' | 'A' | 'B'] + Number(m[2]) - 1
+}
+
 const dbText = (v: string) =>
   v === '-oo' ? '-∞dB' : `${Number(v) > 0 ? '+' : ''}${+Number(v).toFixed(1)}dB`
 
 export function parseScene(text: string): SceneChannel[] {
   const chans = new Map<number, SceneChannel>()
   const heads = new Map<number, { gain: string; phantom: boolean }>()
+  // 라우팅 줄이 없으면 X32 기본값(입력 1–32 = 본체 단자 1–32)
+  let route: (number | undefined)[] = [0, 8, 16, 24]
   const at = (n: number) => {
     if (!chans.has(n)) chans.set(n, { ch: n, lcd: '', color: 'OFF' })
     return chans.get(n)!
@@ -62,6 +72,7 @@ export function parseScene(text: string): SceneChannel[] {
       }
       continue
     }
+    if (addr === '/config/routing/IN') route = v.slice(0, 4).map(routeBase)
     m = addr?.match(/^\/headamp\/(\d{3})$/)
     if (m) heads.set(Number(m[1]), { gain: dbText(v[0]), phantom: v[1] === 'ON' })
   }
@@ -69,8 +80,8 @@ export function parseScene(text: string): SceneChannel[] {
     .filter((c) => c.ch >= 1 && c.ch <= 32)
     .sort((a, b) => a.ch - b.ch)
     .map((c) => {
-      // shortcut: 입력 N 은 headamp N-1(본체 입력)로 본다. /config/routing 으로 AES50 에 돌린 입력은 게인이 틀릴 수 있어, 그런 씬이 오면 routing 을 읽는다.
-      const h = c.input ? heads.get(c.input - 1) : undefined
+      const base = c.input ? route[Math.floor((c.input - 1) / 8)] : undefined
+      const h = base === undefined ? undefined : heads.get(base + ((c.input! - 1) % 8))
       return h ? { ...c, gain: h.gain, phantom: h.phantom } : c
     })
 }
@@ -78,12 +89,14 @@ export function parseScene(text: string): SceneChannel[] {
 /**
  * 씬 값으로 channels.yaml 을 새로 만든다. 씬에서 오는 칸(lcd·색·소스·48V·시작 값)은 씬으로 바꾸고,
  * 사람이 적은 칸(한국어 이름·종류·장비·사진·메모)은 그대로 둔다. 씬에 없는 채널도 지우지 않는다.
+ * 이름 없는 빈 채널은 새로 넣지 않는다.
  */
 export function mergeChannels(existing: Channel[], scene: SceneChannel[]): Channel[] {
   const old = new Map(existing.map((c) => [c.ch, c]))
   const out = new Map(existing.map((c) => [c.ch, c]))
   for (const s of scene) {
     const prev = old.get(s.ch)
+    if (!prev && !s.lcd) continue // X32에서 이름도 안 붙인 빈 채널은 새로 만들지 않는다
     // 씬에 없는 값(예: 게인 줄이 없는 채널)은 원래 적어 둔 값을 지우지 않는다
     const start = Object.fromEntries(
       Object.entries({ gain: s.gain, lowCut: s.lowCut, fader: s.fader }).filter(([, v]) => v),

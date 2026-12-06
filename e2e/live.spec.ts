@@ -22,7 +22,7 @@ test('가짜 X32 에서 MUTE 를 누르면 1초 안에 화면에 나온다', asy
 
     const t0 = Date.now()
     fake.stdin.write('mute 1\n')
-    await expect(page.getByText('1번 채널(목사님 핀마이크)이 MUTE 상태예요')).toBeVisible({
+    await expect(page.getByText('1번 채널(강대상 구즈넥 마이크)이 MUTE 상태예요')).toBeVisible({
       timeout: 1000,
     })
     console.log(`MUTE 반영 ${Date.now() - t0}ms`)
